@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL vs Eloquent — CodeCamp 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f1a;
+  --bg2: #13162a;
+  --bg3: #1a1e35;
+  --card: #1e2340;
+  --card2: #252a4a;
+  --border: #2e3460;
+  --accent: #7c6ff7;
+  --accent2: #5eead4;
+  --accent3: #f472b6;
+  --accent4: #fb923c;
+  --sql: #f472b6;
+  --eloquent: #7c6ff7;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --green: #4ade80;
+  --red: #f87171;
+  --yellow: #fbbf24;
+  --radius: 16px;
+  --radius-sm: 8px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== LAYOUT ===== */
+.app { display: flex; min-height: 100vh; }
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  height: 100vh;
+  z-index: 100;
+  transition: transform 0.3s ease;
+}
+
+.sidebar-logo {
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.sidebar-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.sidebar-subtitle {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+/* Progress */
+.progress-section {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text2);
+  margin-bottom: 6px;
+}
+
+.progress-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 10px;
+  transition: width 0.5s ease;
+  width: 0%;
+}
+
+/* Points */
+.points-display {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 20px;
+  font-size: 12px;
+  color: var(--yellow);
+  border-bottom: 1px solid var(--border);
+}
+
+.points-num {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+/* Nav */
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 0;
+}
+
+.nav-section {
+  padding: 6px 20px 2px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  margin-top: 8px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  cursor: pointer;
+  border-radius: 0;
+  transition: all 0.2s;
+  font-size: 13px;
+  color: var(--text2);
+  border-left: 3px solid transparent;
+  position: relative;
+}
+
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(124,111,247,0.15), transparent);
+  color: var(--accent);
+  border-left-color: var(--accent);
+}
+
+.nav-item .nav-icon { font-size: 16px; min-width: 20px; text-align: center; }
+.nav-item .nav-check {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--green);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.nav-item.done .nav-check { opacity: 1; }
+
+/* Badge pill in nav */
+.nav-badge {
+  margin-left: auto;
+  background: var(--accent);
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 10px;
+}
+
+/* ===== MAIN ===== */
+.main {
+  flex: 1;
+  margin-left: 260px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ===== TOP BAR ===== */
+.topbar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.topbar-actions { display: flex; align-items: center; gap: 12px; }
+
+.badge-display {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: default;
+}
+
+/* ===== PAGES ===== */
+.page { display: none; flex-direction: column; min-height: calc(100vh - 57px); }
+.page.active { display: flex; }
+
+/* ===== HERO ===== */
+.hero {
+  padding: 80px 32px 60px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 800px;
+  height: 800px;
+  background: radial-gradient(ellipse, rgba(124,111,247,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(124,111,247,0.15);
+  border: 1px solid rgba(124,111,247,0.3);
+  border-radius: 20px;
+  padding: 6px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 24px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 20px;
+  background: linear-gradient(135deg, #fff 30%, var(--accent) 70%, var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: 18px;
+  color: var(--text2);
+  max-width: 560px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+}
+
+.hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border-radius: var(--radius-sm);
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #6366f1);
+  color: white;
+  box-shadow: 0 4px 20px rgba(124,111,247,0.4);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(124,111,247,0.5); }
+
+.btn-secondary {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { background: var(--card2); border-color: var(--accent); }
+
+/* Stats bar */
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-top: 60px;
+  flex-wrap: wrap;
+}
+
+.hero-stat {
+  text-align: center;
+}
+
+.hero-stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-stat-label { font-size: 13px; color: var(--text3); margin-top: 4px; }
+
+/* Feature cards */
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  padding: 0 32px 60px;
+}
+
+.feature-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+.feature-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(124,111,247,0.2);
+}
+
+.feature-icon { font-size: 32px; margin-bottom: 12px; }
+.feature-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+.feature-desc { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+/* ===== CONTENT AREA ===== */
+.content-area {
+  padding: 32px;
+  max-width: 1000px;
+  width: 100%;
+}
+
+.section-header {
+  margin-bottom: 28px;
+}
+
+.section-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.section-desc { color: var(--text2); font-size: 15px; line-height: 1.7; }
+
+/* ===== TOGGLE SWITCH ===== */
+.toggle-container {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.toggle-label {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+
+.toggle-label.sql-label { color: var(--sql); }
+.toggle-label.eloquent-label { color: var(--eloquent); }
+
+.toggle-switch {
+  position: relative;
+  width: 60px;
+  height: 30px;
+  cursor: pointer;
+}
+
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+.toggle-track {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(244,114,182,0.3), rgba(124,111,247,0.3));
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  transition: 0.3s;
+}
+
+.toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  background: var(--sql);
+  border-radius: 50%;
+  transition: 0.3s;
+}
+
+.toggle-switch input:checked + .toggle-track + .toggle-thumb,
+.toggle-switch input:checked ~ .toggle-thumb {
+  transform: translateX(30px);
+  background: var(--eloquent);
+}
+
+/* Code comparison */
+.code-comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 700px) { .code-comparison { grid-template-columns: 1fr; } }
+
+.code-card {
+  background: #0a0c16;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.code-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.code-card-dots { display: flex; gap: 6px; }
+.code-card-dot { width: 10px; height: 10px; border-radius: 50%; }
+.dot-red { background: #ff5f57; }
+.dot-yellow { background: #febc2e; }
+.dot-green { background: #28c840; }
+
+.code-card-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 4px;
+  margin-left: 4px;
+}
+
+.code-card-title.sql { background: rgba(244,114,182,0.2); color: var(--sql); }
+.code-card-title.eloquent { background: rgba(124,111,247,0.2); color: var(--eloquent); }
+
+.code-body {
+  padding: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-x: auto;
+}
+
+/* Syntax highlighting */
+.kw { color: #7c6ff7; font-weight: 700; }
+.fn { color: #5eead4; }
+.str { color: #4ade80; }
+.num { color: #fb923c; }
+.cm { color: #475569; font-style: italic; }
+.cls { color: #fbbf24; }
+.op { color: #e2e8f0; }
+.var { color: #e2e8f0; }
+
+/* Explanation card */
+.explain-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.explain-icon { font-size: 24px; flex-shrink: 0; }
+.explain-content { flex: 1; }
+.explain-title { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.explain-text { font-size: 13px; color: var(--text2); line-height: 1.7; }
+
+/* Big comparison table */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 24px;
+  font-size: 13px;
+}
+
+.compare-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 2px solid var(--border);
+}
+
+.compare-table th:nth-child(2) { color: var(--sql); }
+.compare-table th:nth-child(3) { color: var(--eloquent); }
+
+.compare-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.compare-table tr:hover td { background: var(--bg3); }
+
+.compare-table td:first-child { color: var(--text2); font-weight: 500; }
+.compare-table td:nth-child(2) code { color: var(--sql); }
+.compare-table td:nth-child(3) code { color: var(--eloquent); }
+
+.compare-table code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  background: rgba(255,255,255,0.05);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* ===== PLAYGROUND ===== */
+.playground-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 700px) { .playground-layout { grid-template-columns: 1fr; } }
+
+.playground-editor {
+  background: #0a0c16;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+}
+
+.editor-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.editor-title.sql { color: var(--sql); }
+.editor-title.eq { color: var(--eloquent); }
+
+.editor-textarea {
+  width: 100%;
+  min-height: 160px;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text);
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.convert-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto 16px;
+  padding: 12px 32px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  border-radius: var(--radius-sm);
+  color: white;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 100%;
+}
+
+.convert-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(124,111,247,0.4); }
+.convert-btn:active { transform: translateY(0); }
+
+.convert-result {
+  background: #0a0c16;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.8;
+  min-height: 80px;
+  color: var(--eloquent);
+}
+
+/* Query selector */
+.query-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.preset-btn {
+  padding: 6px 14px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.preset-btn:hover { background: var(--card2); border-color: var(--accent); color: var(--accent); }
+.preset-btn.active { background: rgba(124,111,247,0.2); border-color: var(--accent); color: var(--accent); }
+
+/* ===== EXERCISES ===== */
+.exercise-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: border-color 0.2s;
+}
+
+.exercise-card.correct { border-color: var(--green); }
+.exercise-card.wrong { border-color: var(--red); }
+
+.exercise-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.exercise-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.exercise-question { flex: 1; }
+.exercise-q { font-weight: 600; font-size: 15px; margin-bottom: 8px; }
+.exercise-context {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--accent2);
+  margin-bottom: 16px;
+}
+
+.exercise-options { display: flex; flex-direction: column; gap: 10px; }
+
+.option-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.option-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--card2); }
+.option-btn.selected { border-color: var(--accent); background: rgba(124,111,247,0.15); }
+.option-btn.correct { border-color: var(--green) !important; background: rgba(74,222,128,0.15) !important; color: var(--green); }
+.option-btn.wrong { border-color: var(--red) !important; background: rgba(248,113,113,0.15) !important; color: var(--red); }
+.option-btn:disabled { cursor: default; }
+
+.option-key {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-family: 'Syne', sans-serif;
+}
+
+.exercise-feedback {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  display: none;
+}
+
+.exercise-feedback.show { display: block; }
+.exercise-feedback.correct { background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.3); color: var(--green); }
+.exercise-feedback.wrong { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3); color: var(--red); }
+
+.check-btn {
+  padding: 10px 24px;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: white;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  margin-top: 12px;
+  transition: all 0.2s;
+}
+.check-btn:hover { background: #6366f1; }
+.check-btn:disabled { opacity: 0.5; cursor: default; }
+
+/* ===== QUIZ ===== */
+.quiz-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: gap;
+  gap: 12px;
+}
+
+.quiz-progress-bar {
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.quiz-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.quiz-timer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--accent2);
+}
+
+.quiz-timer.warning { color: var(--yellow); border-color: var(--yellow); }
+.quiz-timer.danger { color: var(--red); border-color: var(--red); animation: pulse 0.5s infinite; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.quiz-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin-bottom: 20px;
+}
+
+.quiz-q-num {
+  font-size: 12px;
+  color: var(--text3);
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 12px;
+}
+
+.quiz-question {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quiz-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background: var(--bg3);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 14px;
+}
+
+.quiz-option:hover:not(:disabled) { border-color: var(--accent); background: rgba(124,111,247,0.08); }
+.quiz-option.selected { border-color: var(--accent); background: rgba(124,111,247,0.15); }
+.quiz-option.correct { border-color: var(--green) !important; background: rgba(74,222,128,0.12) !important; }
+.quiz-option.wrong { border-color: var(--red) !important; background: rgba(248,113,113,0.12) !important; }
+.quiz-option:disabled { cursor: default; }
+
+.quiz-opt-letter {
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.quiz-option.selected .quiz-opt-letter { border-color: var(--accent); background: var(--accent); }
+.quiz-option.correct .quiz-opt-letter { border-color: var(--green); background: var(--green); color: #000; }
+.quiz-option.wrong .quiz-opt-letter { border-color: var(--red); background: var(--red); color: #000; }
+
+.quiz-next-btn {
+  padding: 12px 32px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  border-radius: var(--radius-sm);
+  color: white;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  display: none;
+  margin-top: 8px;
+  transition: all 0.2s;
+}
+.quiz-next-btn.show { display: inline-flex; align-items: center; gap: 8px; }
+.quiz-next-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(124,111,247,0.4); }
+
+/* Quiz Result */
+.quiz-result {
+  text-align: center;
+  padding: 60px 32px;
+}
+
+.result-circle {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+  box-shadow: 0 0 60px rgba(124,111,247,0.4);
+}
+
+.result-score {
+  font-family: 'Syne', sans-serif;
+  font-size: 40px;
+  font-weight: 800;
+}
+
+.result-total { font-size: 14px; opacity: 0.8; }
+
+.result-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.result-msg { font-size: 16px; color: var(--text2); margin-bottom: 32px; }
+
+.result-badges {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+
+.result-badge {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 24px;
+  text-align: center;
+}
+
+.result-badge-icon { font-size: 32px; margin-bottom: 6px; }
+.result-badge-label { font-size: 12px; color: var(--text2); font-family: 'Syne', sans-serif; font-weight: 700; }
+
+.restart-btn {
+  padding: 14px 32px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  border-radius: var(--radius-sm);
+  color: white;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.restart-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,111,247,0.4); }
+
+/* ===== GAMIFICATION ===== */
+.badges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.badge-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 16px;
+  text-align: center;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.badge-card.unlocked {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, var(--card), rgba(124,111,247,0.1));
+}
+
+.badge-card.locked { filter: grayscale(0.8); opacity: 0.5; }
+
+.badge-icon-wrap {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--bg3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  margin: 0 auto 12px;
+  border: 2px solid var(--border);
+}
+
+.badge-card.unlocked .badge-icon-wrap {
+  border-color: var(--accent);
+  background: rgba(124,111,247,0.2);
+  box-shadow: 0 0 20px rgba(124,111,247,0.3);
+}
+
+.badge-name {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.badge-desc { font-size: 11px; color: var(--text3); }
+
+.badge-unlocked-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: var(--green);
+  color: #000;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: 'Syne', sans-serif;
+}
+
+.leaderboard-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  transition: all 0.2s;
+}
+
+.leaderboard-row.me { border-color: var(--accent); background: rgba(124,111,247,0.1); }
+.leaderboard-row:hover { border-color: var(--accent2); }
+
+.rank-num {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  width: 32px;
+  text-align: center;
+  color: var(--text3);
+}
+
+.rank-num.top { color: var(--yellow); }
+
+.rank-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  background: var(--bg3);
+  flex-shrink: 0;
+}
+
+.rank-name { flex: 1; font-weight: 600; font-size: 14px; }
+.rank-badge { font-size: 12px; color: var(--text3); }
+.rank-points {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--yellow);
+}
+
+/* ===== UTILITIES ===== */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 24px 0;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: 'Syne', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.tag-sql { background: rgba(244,114,182,0.2); color: var(--sql); border: 1px solid rgba(244,114,182,0.3); }
+.tag-eloquent { background: rgba(124,111,247,0.2); color: var(--eloquent); border: 1px solid rgba(124,111,247,0.3); }
+.tag-tip { background: rgba(94,234,212,0.2); color: var(--accent2); border: 1px solid rgba(94,234,212,0.3); }
+
+/* Tooltip */
+.tooltip-wrap { position: relative; display: inline-flex; }
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--text2);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  z-index: 200;
+}
+
+.tooltip-wrap:hover .tooltip { opacity: 1; }
+
+/* ===== MOBILE ===== */
+.menu-toggle {
+  display: none;
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 52px;
+  height: 52px;
+  background: var(--accent);
+  border: none;
+  border-radius: 50%;
+  font-size: 22px;
+  cursor: pointer;
+  z-index: 200;
+  box-shadow: 0 4px 20px rgba(124,111,247,0.5);
+}
+
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .menu-toggle { display: flex; align-items: center; justify-content: center; }
+  .hero { padding: 48px 20px 40px; }
+  .content-area { padding: 20px; }
+  .topbar { padding: 12px 20px; }
+  .hero-stats { gap: 24px; }
+  .features { padding: 0 20px 40px; }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.animate-in { animation: fadeInUp 0.5s ease forwards; }
+.animate-delay-1 { animation-delay: 0.1s; }
+.animate-delay-2 { animation-delay: 0.2s; }
+.animate-delay-3 { animation-delay: 0.3s; }
+
+/* Loading state */
+.shimmer {
+  background: linear-gradient(90deg, var(--card) 25%, var(--card2) 50%, var(--card) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Toast notification */
+.toast {
+  position: fixed;
+  bottom: 80px;
+  right: 24px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  font-size: 14px;
+  z-index: 300;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: slideInLeft 0.3s ease;
+  max-width: 300px;
+}
+
+.toast.success { border-color: var(--green); }
+.toast.error { border-color: var(--red); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+/* Active query highlight in single view */
+.single-code-view {
+  position: relative;
+}
+
+.view-toggle-bar {
+  display: flex;
+  gap: 0;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  margin-bottom: 16px;
+  width: fit-content;
+}
+
+.view-tab {
+  padding: 8px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  transition: all 0.2s;
+  color: var(--text3);
+  border: none;
+  background: transparent;
+}
+
+.view-tab.active {
+  background: var(--card);
+  color: var(--text);
+}
+
+.view-tab.sql-tab.active { color: var(--sql); }
+.view-tab.eq-tab.active { color: var(--eloquent); }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-badge"> CodeCamp 2026</div>
+      <div class="sidebar-title">SQL vs Eloquent<br>Laravel Academy</div>
+      <div class="sidebar-subtitle">Day 3 — Backend Development</div>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-label">
+        <span>Progress Belajar</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="points-display">
+      <span>⭐</span>
+      <span class="points-num" id="points-num">0</span>
+      <span style="color:var(--text3)">poin</span>
+    </div>
+
+    <div class="sidebar-nav">
+      <div class="nav-section">Materi</div>
+      <div class="nav-item active" onclick="showPage('beranda')" id="nav-beranda">
+        <span class="nav-icon"></span> Beranda
+        <span class="nav-check">✓</span>
+      </div>
+      <div class="nav-item" onclick="showPage('materi')" id="nav-materi">
+        <span class="nav-icon"></span> Materi Interaktif
+        <span class="nav-check">✓</span>
+      </div>
+      <div class="nav-item" onclick="showPage('playground')" id="nav-playground">
+        <span class="nav-icon"></span> Playground
+        <span class="nav-check">✓</span>
+      </div>
+
+      <div class="nav-section"> Evaluasi</div>
+      <div class="nav-item" onclick="showPage('latihan')" id="nav-latihan">
+        <span class="nav-icon"></span> Latihan
+        <span class="nav-check">✓</span>
+      </div>
+      <div class="nav-item" onclick="showPage('quiz')" id="nav-quiz">
+        <span class="nav-icon"></span> Quiz Interaktif
+        <span class="nav-badge">5 soal</span>
+        <span class="nav-check">✓</span>
+      </div>
+
+      <div class="nav-section"> Prestasi</div>
+      <div class="nav-item" onclick="showPage('gamifikasi')" id="nav-gamifikasi">
+        <span class="nav-icon"></span> Badge & Skor
+        <span class="nav-check">✓</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Beranda</div>
+      <div class="topbar-actions">
+        <div class="badge-display" id="current-badge">
+          <span></span> SQL Newbie
+        </div>
+        <div class="badge-display" style="cursor:pointer" onclick="showPage('gamifikasi')">
+          <span></span> <span id="topbar-points">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= PAGE: BERANDA ======= -->
+    <div class="page active" id="page-beranda">
+      <div class="hero">
+        <div class="hero-eyebrow"> CodeCamp HIMASIFO 2026 — Day 3</div>
+        <h1>Belajar SQL vs Eloquent<br>dengan Cara Seru!</h1>
+        <p class="hero-sub">
+          Capek nulis query SQL panjang yang bikin mata lelah? Yuk kenalan sama <strong>Eloquent</strong> — cara Laravel ngobrol sama database dengan jauh lebih elegan!
+        </p>
+        <div class="hero-btns">
+          <button class="btn btn-primary" onclick="showPage('materi')">
+             Mulai Belajar
+          </button>
+          <button class="btn btn-secondary" onclick="showPage('quiz')">
+             Langsung Quiz
+          </button>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-num">5</div>
+            <div class="hero-stat-label">Topik Materi</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num">8</div>
+            <div class="hero-stat-label">Latihan Soal</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num">5</div>
+            <div class="hero-stat-label">Quiz Interaktif</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num">6</div>
+            <div class="hero-stat-label">Badge Tersedia</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="features">
+        <div class="feature-card" onclick="showPage('materi')">
+          <div class="feature-icon"></div>
+          <div class="feature-title">Materi Interaktif</div>
+          <div class="feature-desc">Perbandingan SQL vs Eloquent dengan toggle switch dan syntax highlighting. Bukan cuma baca — tapi ngerti!</div>
+        </div>
+        <div class="feature-card" onclick="showPage('playground')">
+          <div class="feature-icon"></div>
+          <div class="feature-title">Playground</div>
+          <div class="feature-desc">Pilih query SQL dan lihat langsung versi Eloquent-nya. Coba-coba sendiri, gratis nggak ada yang marah!</div>
+        </div>
+        <div class="feature-card" onclick="showPage('latihan')">
+          <div class="feature-icon"></div>
+          <div class="feature-title">Latihan Studi Kasus</div>
+          <div class="feature-desc">Soal CRUD berbasis kasus nyata. Jawab dan dapat feedback langsung — bukan nunggu dikoreksi besok!</div>
+        </div>
+        <div class="feature-card" onclick="showPage('quiz')">
+          <div class="feature-icon"></div>
+          <div class="feature-title">Quiz + Timer</div>
+          <div class="feature-desc">Test kemampuan kamu dengan quiz bertimer. Deg-degan dikit nggak apa-apa, itu tanda kamu serius!</div>
+        </div>
+        <div class="feature-card" onclick="showPage('gamifikasi')">
+          <div class="feature-icon"></div>
+          <div class="feature-title">Badge & Poin</div>
+          <div class="feature-desc">Kumpulkan poin dan unlock badge. Buktiin kalau kamu beneran Eloquent Master!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= PAGE: MATERI ======= -->
+    <div class="page" id="page-materi">
+      <div class="content-area">
+        <div class="section-header">
+          <div class="section-eyebrow"> Materi Interaktif</div>
+          <h2 class="section-title">SQL Manual vs Eloquent ORM</h2>
+          <p class="section-desc">
+            ORM (Object-Relational Mapping) adalah penerjemah antara PHP dan database. Bayangkan kamu punya teman yang bisa ngomong dua bahasa — itu lah Eloquent! Dia nerima perintah PHP dari kamu, lalu ngomong ke MySQL dalam bahasa SQL. Kamu? Tetap nulis PHP yang enak dibaca 😎
+          </p>
+        </div>
+
+        <!-- Analogy card -->
+        <div class="explain-card" style="border-color: rgba(94,234,212,0.3); background: rgba(94,234,212,0.05);">
+          <div class="explain-icon"></div>
+          <div class="explain-content">
+            <div class="explain-title" style="color: var(--accent2)">Analogi Dapur vs Robot Masak</div>
+            <div class="explain-text">
+              <strong>SQL Manual</strong> = Masak sendiri dari awal. Kamu harus tulis resep lengkap: "<code>SELECT * FROM...</code>". Hasilnya bisa enak, tapi ribet dan rawan typo!<br><br>
+              <strong>Eloquent</strong> = Punya robot masak canggih. Kamu bilang "<code>Task::all()</code>", dia yang urus semuanya. Cepat, rapi, dan nggak bakal salah tulis nama kolom!
+            </div>
+          </div>
+        </div>
+
+        <!-- Toggle switch for single view -->
+        <div class="view-toggle-bar">
+          <button class="view-tab sql-tab active" id="tab-side-by-side" onclick="setView('side-by-side')">⇔ Berdampingan</button>
+          <button class="view-tab eq-tab" id="tab-toggle" onclick="setView('toggle')">🔄 Toggle</button>
+        </div>
+
+        <!-- Side by side view -->
+        <div id="view-side-by-side">
+          <!-- SELECT ALL -->
+          <div class="explain-card" style="margin-bottom: 12px;">
+            <div class="explain-icon"></div>
+            <div class="explain-content">
+              <div class="explain-title">1. Ambil Semua Data (READ ALL)</div>
+              <div class="explain-text">Mau ambil semua data dari tabel <code>tasks</code>? Ini bedanya:</div>
+            </div>
+          </div>
+          <div class="code-comparison">
+            <div class="code-card">
+              <div class="code-card-header">
+                <div class="code-card-dots"><div class="code-card-dot dot-red"></div><div class="code-card-dot dot-yellow"></div><div class="code-card-dot dot-green"></div></div>
+                <span class="code-card-title sql">SQL Manual</span>
+              </div>
+              <div class="code-body">
+<span class="cm">-- Nulis query SQL langsung</span><br>
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="fn">tasks</span><span class="op">;</span><br><br>
+<span class="cm">-- Kalau pakai PHP PDO:</span><br>
+<span class="var">$pdo</span> <span class="op">=</span> <span class="kw">new</span> <span class="cls">PDO</span>(<span class="str">...</span>)<span class="op">;</span><br>
+<span class="var">$stmt</span> <span class="op">=</span> <span class="var">$pdo</span><span class="op">-></span><span class="fn">query</span>(<br>
+&nbsp;&nbsp;<span class="str">"SELECT * FROM tasks"</span><br>
+)<span class="op">;</span><br>
+<span class="var">$tasks</span> <span class="op">=</span> <span class="var">$stmt</span><span class="op">-></span><span class="fn">fetchAll</span>()<span class="op">;</span>
+              </div>
+            </div>
+            <div class="code-card">
+              <div class="code-card-header">
+                <div class="code-card-dots"><div class="code-card-dot dot-red"></div><div class="code-card-dot dot-yellow"></div><div class="code-card-dot dot-green"></div></div>
+                <span class="code-card-title eloquent">Eloquent Laravel</span>
+              </div>
+              <div class="code-body">
+<span class="cm">// Cukup satu baris! </span><br>
+<span class="var">$tasks</span> <span class="op">=</span> <span class="cls">Task</span><span class="op">::</span><span class="fn">all</span>()<span class="op">;</span><br><br>
+<span class="cm">// Mau return JSON?</span><br>
+<span class="kw">return</span> <span class="fn">response</span>()<span class="op">-></span><span class="fn">json</span>(<span class="var">$tasks</span>)<span class="op">;</span><br><br>
+<span class="cm">// Selesai! Laravel yang urus</span><br>
+<span class="cm">// koneksi, query, dan parsing</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SELECT WHERE -->
+          <div class="explain-card" style="margin-bottom: 12px;">
+            <div class="explain-icon"></div>
+            <div class="explain-content">
+              <div class="explain-title">2. Cari Data Berdasarkan ID (READ ONE)</div>
+              <div class="explain-text">Mau ambil task dengan id tertentu? Eloquent punya <code>find()</code> dan <code>findOrFail()</code> yang otomatis kasih error 404 kalau datanya nggak ada!</div>
+            </div>
+          </div>
+          <div class="code-comparison">
+            <div class="code-card">
+              <div class="code-card-header">
+                <div class="code-card-dots"><div class="code-card-dot dot-red"></div><div class="code-card-dot dot-yellow"></div><div class="code-card-dot dot-green"></div></div>
+                <span class="code-card-title sql">SQL Manual</span>
+              </div>
+              <div class="code-body">
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="fn">tasks</span><br>
+<span class="kw">WHERE</span> <span class="fn">id</span> <span class="op">=</span> <span class="num">1</span><span class="op">;</span><br><br>
+<span class="cm">-- PHP-nya:</span><br>
+<span class="var">$stmt</span> <span class="op">=</span> <span class="var">$pdo</span><span class="op">-></span><span class="fn">prepare</span>(<br>
+&nbsp;&nbsp;<span class="str">"SELECT * FROM tasks WHERE id = ?"</span><br>
+)<span class="op">;</span><br>
+<span class="var">$stmt</span><span class="op">-></span><span class="fn">execute</span>([<span class="num">1</span>])<span class="op">;</span><br>
+<span class="var">$task</span> <span class="op">=</span> <span class="var">$stmt</span><span class="op">-></span><span class="fn">fetch</span>()<span class="op">;</span><br><br>
+<span class="cm">-- Harus cek manual kalau kosong!</span><br>
+<span class="kw">if</span> (<span class="op">!</span><span class="var">$task</span>) { <span class="fn">abort</span>(<span class="num">404</span>); }
+              </div>
+            </div>
+            <div class="code-card">
+              <div class="code-card-header">
+                <div class="code-card-dots"><div class="code-card-dot dot-red"></div><div class="code-card-dot dot-yellow"></div><div class="code-card-dot dot-green"></div></div>
+                <span class="code-card-title eloquent">Eloquent Laravel</span>
+              </div>
+              <div class="code-body">
+<span class="cm">// Cari berdasarkan ID:</span><br>
+<span class="var">$task</span> <span class="op">=</span> <span class="cls">Task</span><span class="op">::</span><span class="fn">find</span>(<span class="num">1</span>)<span class="op">;</span><br><br>
+<span class="cm">// Lebih aman — auto 404 ✅</span><br>
+<span class="var">$task</span> <span class="op">=</span> <span class="cls">Task</span><span class="op">::</span><span class="fn">findOrFail</span>(<span class="var">$id</span>)<span class="op">;</span><br><br>
+<span class="cm">// Filter dengan where:</span><br>
+<span class="var">$tasks</span> <span class="op">=</span> <span class="cls">Task</span><span class="op">::</span><span class="fn">where</span>(<br>
+&nbsp;&nbsp;<span class="str">'status'</span>, <span class="str">'pending'</span><br>
+)<span class="op">-></span><span class="fn">get</span>()<span class="op">;</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- INSERT -->
+          <div class="explain-card" style="margin-bottom: 12px;">
+            <div class="explain-icon"></div>
+            <div class="explain-content">
+              <div class="explain-title">3. Tambah Data Baru (CREATE)</div>
+              <div class="explain-text">Nambah data baru ke database. Dengan Eloquent, kamu nggak perlu hafal nama kolom satu-satu di query!</div>
+            </div>
+          </div>
+          <div class="code-comparison">
+            <div class="code-card">
+              <div class="code-card-header">
+                <div class="code-card-dots"><div class="code-card-dot dot-red"></div><div class="code-card-dot dot-yellow"></div><div class="code-card-dot dot-green"></div></div>
+                <span class="code-card-title sql">SQL Manual</span>
+              </div>
+              <div class="code-body">
+<span class="kw">INSERT INTO</span> <span class="fn">tasks</span><br>
+&nbsp;&nbsp;(<span class="fn">title</span>, <span class="fn">description</span>, <span class="fn">status</span>)<br>
+<span class="kw">VALUES</span><br>
+&nbsp;&nbsp;(<span class="str">'Belajar Laravel'</span>, <span class="str">'Day 3'</span>, <span class="str">'pending'</span>)<span class="op">;</span><br><br>
+<span class="cm">-- PHP PDO-nya:</span><br>
+<span class="var">$stmt</span> <span class="op">=</span> <span class="var">$pdo</span><span class="op">-></span><span class="fn">prepare</span>(<br>
+&nbsp;&nbsp;<span class="str">"INSERT INTO tasks ..."</span><br>
+)<span class="op">;</span><br>
+<span class="var">$stmt</span><span class="op">-></span><span class="fn">execute</span>([<span class="str">'Belajar Laravel'</span>, ...])<span class="op">;</span>
+              </div>
+            </div>
+            <div class="code-card">
+              <div class="code-card-header">
+                <div class="code-card-dots"><div class="code-card-dot dot-red"></div><div class="code-card-dot dot-yellow"></div><div class="code-card-dot dot-green"></div></div>
+                <span class="code-card-title eloquent">Eloquent Laravel</span>
+              </div>
+              <div class="code-body">
+<span class="cm">// Cara 1 — create() langsung</span><br>
+<span class="cls">Task</span><span class="op">::</span><span class="fn">create</span>([<br>
+&nbsp;&nbsp;<span class="str">'title'</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="op">=></span> <span class="str">'Belajar Laravel'</span>,<br>
+&nbsp;&nbsp;<span class="str">'description'</span> <span class="op">=></span> <span class="str">'Day 3'</span>,<br>
+&nbsp;&nbsp;<span class="str">'status'</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="op">=></span> <span class="str">'pending'</span>,<br>
+])<span class="op">;</span><br><br>
+<span class="cm">// Cara 2 — dari request </span><br>
+<span class="cls">Task</span><span class="op">::</span><span class="fn">create</span>(<span class="var">$request</span><span class="op">-></span><span class="fn">all</span>())<span class="op">;</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- UPDATE -->
+          <div class="explain-card" style="margin-bottom: 12px;">
+            <div class="explain-icon"></div>
+            <div class="explain-content">
+              <div class="explain-title">4. Update Data (UPDATE)</div>
+              <div class="explain-text">Mengubah data yang sudah ada. Eloquent memungkinkan kamu update data tanpa perlu nulis WHERE secara manual!</div>
+            </div>
+          </div>
+          <div class="code-comparison">
+            <div class="code-card">
+              <div class="code-card-header">
+                <div class="code-card-dots"><div class="code-card-dot dot-red"></div><div class="code-card-dot dot-yellow"></div><div class="code-card-dot dot-green"></div></div>
+                <span class="code-card-title sql">SQL Manual</span>
+              </div>
+              <div class="code-body">
+<span class="kw">UPDATE</span> <span class="fn">tasks</span><br>
+<span class="kw">SET</span> <span class="fn">status</span> <span class="op">=</span> <span class="str">'done'</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">title</span> <span class="op">=</span> <span class="str">'Laravel Done!'</span><br>
+<span class="kw">WHERE</span> <span class="fn">id</span> <span class="op">=</span> <span class="num">1</span><span class="op">;</span><br><br>
+<span class="cm">-- Harus prepare statement</span><br>
+<span class="cm">-- untuk keamanan dari SQL injection</span>
+              </div>
+            </div>
+            <div class="code-card">
+              <div class="code-card-header">
+                <div class="code-card-dots"><div class="code-card-dot dot-red"></div><div class="code-card-dot dot-yellow"></div><div class="code-card-dot dot-green"></div></div>
+                <span class="code-card-title eloquent">Eloquent Laravel</span>
+              </div>
+              <div class="code-body">
+<span class="cm">// Ambil dulu, lalu update</span><br>
+<span class="var">$task</span> <span class="op">=</span> <span class="cls">Task</span><span class="op">::</span><span class="fn">findOrFail</span>(<span class="num">1</span>)<span class="op">;</span><br>
+<span class="var">$task</span><span class="op">-></span><span class="fn">update</span>([<br>
+&nbsp;&nbsp;<span class="str">'status'</span> <span class="op">=></span> <span class="str">'done'</span>,<br>
+&nbsp;&nbsp;<span class="str">'title'</span>&nbsp;<span class="op">=></span> <span class="str">'Laravel Done!'</span>,<br>
+])<span class="op">;</span><br><br>
+<span class="cm">// SQL Injection? Auto aman! </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- DELETE -->
+          <div class="explain-card" style="margin-bottom: 12px;">
+            <div class="explain-icon"></div>
+            <div class="explain-content">
+              <div class="explain-title">5. Hapus Data (DELETE)</div>
+              <div class="explain-text">Menghapus data. Eloquent punya <code>destroy()</code> yang super simpel!</div>
+            </div>
+          </div>
+          <div class="code-comparison">
+            <div class="code-card">
+              <div class="code-card-header">
+                <div class="code-card-dots"><div class="code-card-dot dot-red"></div><div class="code-card-dot dot-yellow"></div><div class="code-card-dot dot-green"></div></div>
+                <span class="code-card-title sql">SQL Manual</span>
+              </div>
+              <div class="code-body">
+<span class="kw">DELETE FROM</span> <span class="fn">tasks</span><br>
+<span class="kw">WHERE</span> <span class="fn">id</span> <span class="op">=</span> <span class="num">1</span><span class="op">;</span><br><br>
+<span class="cm">-- PHP PDO:</span><br>
+<span class="var">$stmt</span> <span class="op">=</span> <span class="var">$pdo</span><span class="op">-></span><span class="fn">prepare</span>(<br>
+&nbsp;&nbsp;<span class="str">"DELETE FROM tasks WHERE id = ?"</span><br>
+)<span class="op">;</span><br>
+<span class="var">$stmt</span><span class="op">-></span><span class="fn">execute</span>([<span class="num">1</span>])<span class="op">;</span>
+              </div>
+            </div>
+            <div class="code-card">
+              <div class="code-card-header">
+                <div class="code-card-dots"><div class="code-card-dot dot-red"></div><div class="code-card-dot dot-yellow"></div><div class="code-card-dot dot-green"></div></div>
+                <span class="code-card-title eloquent">Eloquent Laravel</span>
+              </div>
+              <div class="code-body">
+<span class="cm">// Cara tercepat:</span><br>
+<span class="cls">Task</span><span class="op">::</span><span class="fn">destroy</span>(<span class="num">1</span>)<span class="op">;</span><br><br>
+<span class="cm">// Atau hapus instance:</span><br>
+<span class="var">$task</span> <span class="op">=</span> <span class="cls">Task</span><span class="op">::</span><span class="fn">find</span>(<span class="num">1</span>)<span class="op">;</span><br>
+<span class="var">$task</span><span class="op">-></span><span class="fn">delete</span>()<span class="op">;</span><br><br>
+<span class="cm">// Itu aja! 🎉</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toggle view -->
+        <div id="view-toggle" style="display:none">
+          <div class="toggle-container">
+            <span class="toggle-label sql-label">SQL</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="lang-toggle" onchange="toggleLang()">
+              <div class="toggle-track"></div>
+              <div class="toggle-thumb"></div>
+            </label>
+            <span class="toggle-label eloquent-label">Eloquent</span>
+            <span id="toggle-mode-tag" class="tag tag-sql">SQL Manual</span>
+          </div>
+
+          <div id="toggle-content"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Summary table -->
+        <div class="section-header" style="margin-top: 0;">
+          <div class="section-eyebrow"> Ringkasan</div>
+          <h3 class="section-title" style="font-size: 20px;">Tabel Perbandingan Lengkap</h3>
+        </div>
+
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Operasi</th>
+              <th> SQL Manual</th>
+              <th> Eloquent</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Semua data</td><td><code>SELECT * FROM tasks</code></td><td><code>Task::all()</code></td></tr>
+            <tr><td>Cari by ID</td><td><code>SELECT * WHERE id = 1</code></td><td><code>Task::find(1)</code></td></tr>
+            <tr><td>Cari atau 404</td><td><code>Manual if check</code></td><td><code>Task::findOrFail($id)</code></td></tr>
+            <tr><td>Filter WHERE</td><td><code>SELECT * WHERE status='done'</code></td><td><code>Task::where('status','done')->get()</code></td></tr>
+            <tr><td>Insert data</td><td><code>INSERT INTO tasks (...) VALUES (...)</code></td><td><code>Task::create([...])</code></td></tr>
+            <tr><td>Update data</td><td><code>UPDATE tasks SET ... WHERE id=1</code></td><td><code>$task->update([...])</code></td></tr>
+            <tr><td>Hapus data</td><td><code>DELETE FROM tasks WHERE id=1</code></td><td><code>Task::destroy(1)</code></td></tr>
+            <tr><td>Count data</td><td><code>SELECT COUNT(*) FROM tasks</code></td><td><code>Task::count()</code></td></tr>
+            <tr><td>Order by</td><td><code>ORDER BY created_at DESC</code></td><td><code>Task::orderBy('created_at','desc')->get()</code></td></tr>
+            <tr><td>Limit data</td><td><code>LIMIT 5</code></td><td><code>Task::take(5)->get()</code></td></tr>
+          </tbody>
+        </table>
+
+        <button class="btn btn-primary" onclick="addPoints(50); showPage('playground'); showToast('🎉 Materi selesai! +50 poin', 'success'); markDone('materi')">
+           Lanjut ke Playground →
+        </button>
+      </div>
+    </div>
+
+    <!-- ======= PAGE: PLAYGROUND ======= -->
+    <div class="page" id="page-playground">
+      <div class="content-area">
+        <div class="section-header">
+          <div class="section-eyebrow"> Playground</div>
+          <h2 class="section-title">SQL ↔ Eloquent Converter</h2>
+          <p class="section-desc">
+            Pilih contoh query SQL di bawah, atau tulis sendiri — lalu klik <strong>Konversi ke Eloquent</strong> untuk lihat versi Laravelnya! Gratis coba-coba, database-nya aman 😄
+          </p>
+        </div>
+
+        <div class="explain-card" style="background: rgba(124,111,247,0.08); border-color: rgba(124,111,247,0.3); margin-bottom: 20px;">
+          <div class="explain-icon"></div>
+          <div class="explain-content">
+            <div class="explain-title" style="color: var(--accent)">Tips: Query Presets</div>
+            <div class="explain-text">Klik salah satu preset di bawah untuk load contoh query otomatis, atau tulis query SQL kamu sendiri di kotak editor!</div>
+          </div>
+        </div>
+
+        <div class="query-presets">
+          <button class="preset-btn active" onclick="loadPreset(0, this)">SELECT * all</button>
+          <button class="preset-btn" onclick="loadPreset(1, this)">SELECT WHERE</button>
+          <button class="preset-btn" onclick="loadPreset(2, this)">INSERT</button>
+          <button class="preset-btn" onclick="loadPreset(3, this)">UPDATE</button>
+          <button class="preset-btn" onclick="loadPreset(4, this)">DELETE</button>
+          <button class="preset-btn" onclick="loadPreset(5, this)">ORDER BY</button>
+          <button class="preset-btn" onclick="loadPreset(6, this)">COUNT</button>
+          <button class="preset-btn" onclick="loadPreset(7, this)">WHERE + LIMIT</button>
+        </div>
+
+        <div class="playground-layout">
+          <div class="playground-editor">
+            <div class="editor-header">
+              <span class="editor-title sql"> SQL Manual</span>
+              <span class="tag tag-sql" style="font-size:10px">Input</span>
+            </div>
+            <textarea class="editor-textarea" id="sql-input" placeholder="Tulis query SQL di sini...&#10;Contoh: SELECT * FROM tasks WHERE status = 'pending'">SELECT * FROM tasks;</textarea>
+          </div>
+
+          <div class="playground-editor">
+            <div class="editor-header">
+              <span class="editor-title eq"> Hasil Eloquent</span>
+              <span class="tag tag-eloquent" style="font-size:10px">Output</span>
+            </div>
+            <div class="editor-textarea" id="eloquent-output" style="display:block; color: var(--text3); font-style: italic; font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 16px; line-height: 1.7;">
+              // Hasil konversi akan muncul di sini...<br>
+              // Klik tombol "Konversi" di bawah 👇
+            </div>
+          </div>
+        </div>
+
+        <button class="convert-btn" onclick="convertSQL()">
+          Konversi ke Eloquent
+        </button>
+
+        <div id="conversion-explanation" style="display:none; margin-top: 16px;"></div>
+
+        <div class="divider"></div>
+
+        <div class="section-header">
+          <div class="section-eyebrow"> Coba Sendiri</div>
+          <h3 class="section-title" style="font-size: 20px;">Mode Kreatif</h3>
+          <p class="section-desc">Tulis query SQL apapun di atas dan konversi! Atau coba variasi query di bawah ini:</p>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+          <div class="explain-card" style="cursor:pointer; transition: all 0.2s;" onclick="setCustomSQL(&quot;SELECT * FROM tasks WHERE status = \'pending\' ORDER BY created_at DESC LIMIT 5;&quot;)" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+            <div class="explain-icon"></div>
+            <div class="explain-content">
+              <div class="explain-title">5 Task Terbaru</div>
+              <div class="explain-text" style="font-family:monospace; font-size:11px; color: var(--sql)">SELECT ... LIMIT 5</div>
+            </div>
+          </div>
+          <div class="explain-card" style="cursor:pointer; transition: all 0.2s;" onclick="setCustomSQL(&quot;SELECT COUNT(*) FROM tasks WHERE status = \'done\';&quot;)" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+            <div class="explain-icon"></div>
+            <div class="explain-content">
+              <div class="explain-title">Hitung Task Done</div>
+              <div class="explain-text" style="font-family:monospace; font-size:11px; color: var(--sql)">SELECT COUNT(*) WHERE...</div>
+            </div>
+          </div>
+          <div class="explain-card" style="cursor:pointer; transition: all 0.2s;" onclick="setCustomSQL(&quot;INSERT INTO tasks (title, status) VALUES (\'Tugas Baru\', \'pending\');&quot;)" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+            <div class="explain-icon"></div>
+            <div class="explain-content">
+              <div class="explain-title">Tambah Task</div>
+              <div class="explain-text" style="font-family:monospace; font-size:11px; color: var(--sql)">INSERT INTO tasks...</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:24px;">
+          <button class="btn btn-primary" onclick="addPoints(30); markDone('playground'); showToast('🧪 Playground selesai! +30 poin', 'success'); showPage('latihan')">
+             Lanjut ke Latihan →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= PAGE: LATIHAN ======= -->
+    <div class="page" id="page-latihan">
+      <div class="content-area">
+        <div class="section-header">
+          <div class="section-eyebrow"> Latihan Soal</div>
+          <h2 class="section-title">Uji Pemahamanmu!</h2>
+          <p class="section-desc">
+            Pilih jawaban yang tepat untuk setiap soal. Jangan takut salah — ini bukan ujian nasional! 😄 Kamu bisa coba ulang kalau jawaban salah.
+          </p>
+        </div>
+
+        <div id="exercises-container"></div>
+
+        <div id="latihan-result" style="display:none; margin-top:16px;" class="explain-card">
+          <div class="explain-icon"></div>
+          <div class="explain-content">
+            <div class="explain-title" style="color: var(--accent2)">Latihan Selesai!</div>
+            <div class="explain-text" id="latihan-result-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= PAGE: QUIZ ======= -->
+    <div class="page" id="page-quiz">
+      <div class="content-area">
+        <div id="quiz-start" class="section-header" style="text-align:center; padding: 40px 0;">
+          <div class="section-eyebrow"> Quiz Interaktif</div>
+          <h2 class="section-title">Siap Diuji?</h2>
+          <p class="section-desc" style="max-width: 500px; margin: 0 auto 32px;">
+            5 soal, 30 detik tiap soal. Salah? Nggak apa-apa, namanya juga belajar. Tapi kalau bener semua — wah, kamu beneran Eloquent Master! 🏆
+          </p>
+          <div style="display:flex; justify-content:center; gap:16px; flex-wrap:wrap; margin-bottom:32px;">
+            <div class="explain-card" style="text-align:center; min-width:120px;">
+              <div style="font-size:32px; margin-bottom:4px;"></div>
+              <div style="font-size:13px; color:var(--text2)">5 Soal</div>
+            </div>
+            <div class="explain-card" style="text-align:center; min-width:120px;">
+              <div style="font-size:32px; margin-bottom:4px;"></div>
+              <div style="font-size:13px; color:var(--text2)">30 Detik/Soal</div>
+            </div>
+            <div class="explain-card" style="text-align:center; min-width:120px;">
+              <div style="font-size:32px; margin-bottom:4px;"></div>
+              <div style="font-size:13px; color:var(--text2)">Maks 150 Poin</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="font-size:16px; padding: 16px 40px;" onclick="startQuiz()">
+             Mulai Quiz!
+          </button>
+        </div>
+
+        <div id="quiz-playing" style="display:none;">
+          <div class="quiz-header">
+            <div>
+              <div style="font-size:12px; color:var(--text3); font-family:'Syne',sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:0.1em;">Soal</div>
+              <div style="font-family:'Syne',sans-serif; font-weight:800; font-size:20px;"><span id="quiz-current">1</span> / <span id="quiz-total">5</span></div>
+            </div>
+            <div class="quiz-timer" id="quiz-timer">
+              ⏱ <span id="timer-val">30</span>s
+            </div>
+          </div>
+
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-fill" id="quiz-prog-fill"></div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-q-num" id="quiz-q-num">Pertanyaan 1</div>
+            <div class="quiz-question" id="quiz-question">Loading...</div>
+            <div class="quiz-options" id="quiz-options"></div>
+          </div>
+
+          <div id="quiz-feedback" style="display:none; padding:14px 18px; border-radius:var(--radius-sm); font-size:14px; margin-bottom:12px;"></div>
+          <button class="quiz-next-btn" id="quiz-next-btn" onclick="nextQuestion()">Soal Berikutnya →</button>
+        </div>
+
+        <div id="quiz-result" style="display:none;">
+          <div class="quiz-result">
+            <div class="result-circle">
+              <div class="result-score" id="result-score">0</div>
+              <div class="result-total" id="result-total">/ 5 benar</div>
+            </div>
+            <h2 class="result-title" id="result-title">Selesai!</h2>
+            <p class="result-msg" id="result-msg">Bagus!</p>
+
+            <div class="result-badges" id="result-badges"></div>
+
+            <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+              <button class="restart-btn" onclick="restartQuiz()">🔄 Main Lagi</button>
+              <button class="btn btn-secondary" onclick="showPage('gamifikasi')">🏆 Lihat Badge</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= PAGE: GAMIFIKASI ======= -->
+    <div class="page" id="page-gamifikasi">
+      <div class="content-area">
+        <div class="section-header">
+          <div class="section-eyebrow"> Badge & Prestasi</div>
+          <h2 class="section-title">Koleksi Pencapaian Kamu</h2>
+          <p class="section-desc">Setiap aksi yang kamu lakukan di sini — belajar materi, selesaikan latihan, jawab quiz — semuanya ngasih poin dan membuka badge baru!</p>
+        </div>
+
+        <!-- Total poin besar -->
+        <div style="background: linear-gradient(135deg, var(--card), rgba(124,111,247,0.15)); border: 1px solid rgba(124,111,247,0.3); border-radius: var(--radius); padding: 32px; text-align: center; margin-bottom: 28px;">
+          <div style="font-size:48px; margin-bottom:8px;"></div>
+          <div style="font-family:'Syne',sans-serif; font-size:56px; font-weight:800; color: var(--yellow);" id="total-points-big">0</div>
+          <div style="font-size:16px; color:var(--text2); margin-top:4px;">Total Poin</div>
+          <div style="margin-top:16px;">
+            <span class="tag" style="font-size: 14px; padding: 8px 20px;" id="current-rank-tag">🥚 SQL Newbie</span>
+          </div>
+        </div>
+
+        <!-- Progress section -->
+        <div class="section-eyebrow" style="margin-bottom: 12px;">📈 Progress Modul</div>
+        <div style="background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 28px;">
+          <div id="module-progress-list"></div>
+        </div>
+
+        <!-- Badges -->
+        <div class="section-eyebrow" style="margin-bottom: 16px;"> Badge Collection</div>
+        <div class="badges-grid" id="badges-grid"></div>
+
+        <!-- Leaderboard dummy -->
+        <div class="section-eyebrow" style="margin-bottom: 16px;"> Leaderboard Demo</div>
+        <div id="leaderboard"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+<script>
+// ======= STATE =======
+let state = {
+  points: 0,
+  progress: 0,
+  done: { beranda: false, materi: false, playground: false, latihan: false, quiz: false },
+  badges: [],
+  quizScore: 0,
+  exercisesAnswered: 0,
+  exercisesCorrect: 0,
+};
+
+// ======= PAGE NAV =======
+const pageNames = { beranda:' Beranda', materi:' Materi Interaktif', playground:' Playground', latihan:' Latihan', quiz:' Quiz Interaktif', gamifikasi:' Badge & Skor' };
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById('nav-' + id).classList.add('active');
+  document.getElementById('page-title').textContent = pageNames[id] || id;
+  if (id === 'gamifikasi') updateGamifikasi();
+  document.querySelector('.sidebar').classList.remove('open');
+  window.scrollTo(0, 0);
+}
+
+function toggleSidebar() {
+  document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// ======= POINTS & BADGES =======
+const BADGES_DEF = [
+  { id: 'newbie', icon: '🥚', name: 'SQL Newbie', desc: 'Mulai perjalanan belajar', req: 0 },
+  { id: 'reader', icon: '📖', name: 'Rajin Baca', desc: 'Selesaikan materi pertama', req: () => state.done.materi },
+  { id: 'explorer', icon: '🧪', name: 'Code Explorer', desc: 'Coba playground converter', req: () => state.done.playground },
+  { id: 'solver', icon: '💡', name: 'Problem Solver', desc: 'Jawab 5 soal latihan', req: () => state.exercisesAnswered >= 5 },
+  { id: 'eloquent', icon: '⚡', name: 'Eloquent Adept', desc: 'Skor quiz minimal 3/5', req: () => state.quizScore >= 3 },
+  { id: 'master', icon: '🏆', name: 'Eloquent Master', desc: 'Kumpulkan 300+ poin', req: () => state.points >= 300 },
+];
+
+function addPoints(n) {
+  state.points += n;
+  document.getElementById('points-num').textContent = state.points;
+  document.getElementById('topbar-points').textContent = state.points;
+  checkBadges();
+  updateProgress();
+}
+
+function checkBadges() {
+  BADGES_DEF.forEach(b => {
+    const unlocked = typeof b.req === 'function' ? b.req() : (state.points >= b.req);
+    if (unlocked && !state.badges.includes(b.id)) {
+      state.badges.push(b.id);
+      if (b.id !== 'newbie') showToast('🎖️ Badge baru: ' + b.name + '!', 'success');
+    }
+  });
+  updateBadgeDisplay();
+}
+
+function updateBadgeDisplay() {
+  const last = [...state.badges].reverse().map(id => BADGES_DEF.find(b => b.id === id)).filter(Boolean)[0];
+  if (last) {
+    document.getElementById('current-badge').innerHTML = `<span>${last.icon}</span> ${last.name}`;
+  }
+}
+
+function updateProgress() {
+  const doneCount = Object.values(state.done).filter(Boolean).length;
+  const pct = Math.round((doneCount / 5) * 100);
+  state.progress = pct;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+}
+
+function markDone(page) {
+  state.done[page] = true;
+  const el = document.getElementById('nav-' + page);
+  if (el) el.classList.add('done');
+  checkBadges();
+  updateProgress();
+}
+
+// ======= TOAST =======
+function showToast(msg, type = '') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ======= MATERI VIEW =======
+function setView(v) {
+  document.getElementById('view-side-by-side').style.display = v === 'side-by-side' ? 'block' : 'none';
+  document.getElementById('view-toggle').style.display = v === 'toggle' ? 'block' : 'none';
+  document.getElementById('tab-side-by-side').classList.toggle('active', v === 'side-by-side');
+  document.getElementById('tab-toggle').classList.toggle('active', v === 'toggle');
+  if (v === 'toggle') renderToggleView(false);
+}
+
+const toggleData = [
+  { op: '1. Ambil Semua Data', sql: `<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="fn">tasks</span><span class="op">;</span>`, eq: `<span class="cls">Task</span><span class="op">::</span><span class="fn">all</span>()<span class="op">;</span>`, explain: 'Mengambil seluruh baris dari tabel tasks.' },
+  { op: '2. Cari by ID', sql: `<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="fn">tasks</span> <span class="kw">WHERE</span> <span class="fn">id</span> <span class="op">=</span> <span class="num">1</span><span class="op">;</span>`, eq: `<span class="cls">Task</span><span class="op">::</span><span class="fn">findOrFail</span>(<span class="var">$id</span>)<span class="op">;</span>`, explain: 'findOrFail otomatis kasih 404 kalau data tidak ditemukan.' },
+  { op: '3. Filter WHERE', sql: `<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="fn">tasks</span> <span class="kw">WHERE</span> <span class="fn">status</span> <span class="op">=</span> <span class="str">'done'</span><span class="op">;</span>`, eq: `<span class="cls">Task</span><span class="op">::</span><span class="fn">where</span>(<span class="str">'status'</span>, <span class="str">'done'</span>)<span class="op">-></span><span class="fn">get</span>()<span class="op">;</span>`, explain: 'Method where() bisa dichain dengan method lain seperti get(), first(), count().' },
+  { op: '4. Insert Data', sql: `<span class="kw">INSERT INTO</span> <span class="fn">tasks</span> (<span class="fn">title</span>) <span class="kw">VALUES</span> (<span class="str">'Belajar'</span>)<span class="op">;</span>`, eq: `<span class="cls">Task</span><span class="op">::</span><span class="fn">create</span>([<span class="str">'title'</span> <span class="op">=></span> <span class="str">'Belajar'</span>])<span class="op">;</span>`, explain: 'create() hanya bisa digunakan untuk kolom yang ada di $fillable di Model.' },
+  { op: '5. Hapus Data', sql: `<span class="kw">DELETE FROM</span> <span class="fn">tasks</span> <span class="kw">WHERE</span> <span class="fn">id</span> <span class="op">=</span> <span class="num">1</span><span class="op">;</span>`, eq: `<span class="cls">Task</span><span class="op">::</span><span class="fn">destroy</span>(<span class="num">1</span>)<span class="op">;</span>`, explain: 'destroy() menerima ID tunggal atau array ID untuk hapus banyak sekaligus.' },
+];
+
+let isEloquent = false;
+
+function renderToggleView(eq) {
+  const c = document.getElementById('toggle-content');
+  c.innerHTML = toggleData.map((d, i) => `
+    <div class="code-card" style="margin-bottom:16px;">
+      <div class="code-card-header">
+        <div class="code-card-dots"><div class="code-card-dot dot-red"></div><div class="code-card-dot dot-yellow"></div><div class="code-card-dot dot-green"></div></div>
+        <span class="code-card-title ${eq ? 'eloquent' : 'sql'}">${eq ? 'Eloquent' : 'SQL'} — ${d.op}</span>
+      </div>
+      <div class="code-body">${eq ? d.eq : d.sql}</div>
+    </div>
+    <div class="explain-card" style="margin-bottom:20px; background: rgba(${eq ? '124,111,247' : '244,114,182'},0.05); border-color: rgba(${eq ? '124,111,247' : '244,114,182'},0.2);">
+      <div class="explain-icon">💬</div>
+      <div class="explain-content"><div class="explain-text">${d.explain}</div></div>
+    </div>
+  `).join('');
+}
+
+function toggleLang() {
+  isEloquent = document.getElementById('lang-toggle').checked;
+  const tag = document.getElementById('toggle-mode-tag');
+  tag.className = 'tag ' + (isEloquent ? 'tag-eloquent' : 'tag-sql');
+  tag.textContent = isEloquent ? 'Eloquent ORM' : 'SQL Manual';
+  renderToggleView(isEloquent);
+}
+
+// ======= PLAYGROUND =======
+const presets = [
+  { sql: "SELECT * FROM tasks;", eq: "$tasks = Task::all();", note: "all() mengambil SEMUA baris — tidak ada filter." },
+  { sql: "SELECT * FROM tasks WHERE status = 'pending';", eq: "$tasks = Task::where('status', 'pending')->get();", note: "where()->get() untuk filter. Bisa tambahkan ->first() kalau mau satu data aja." },
+  { sql: "INSERT INTO tasks (title, status) VALUES ('Tugas Baru', 'pending');", eq: "Task::create([\n  'title' => 'Tugas Baru',\n  'status' => 'pending',\n]);", note: "create() butuh kolom yang ada di \$fillable di Model." },
+  { sql: "UPDATE tasks SET status = 'done' WHERE id = 1;", eq: "$task = Task::findOrFail(1);\n$task->update(['status' => 'done']);", note: "findOrFail auto 404, lalu update hanya kolom yang dikirim." },
+  { sql: "DELETE FROM tasks WHERE id = 1;", eq: "Task::destroy(1);\n// atau: Task::find(1)->delete();", note: "destroy() bisa terima satu ID atau array ID sekaligus." },
+  { sql: "SELECT * FROM tasks ORDER BY created_at DESC;", eq: "$tasks = Task::orderBy('created_at', 'desc')->get();", note: "orderBy() bisa dichain. Gunakan 'asc' atau 'desc'." },
+  { sql: "SELECT COUNT(*) FROM tasks;", eq: "$count = Task::count();", note: "count() langsung return integer, bukan collection." },
+  { sql: "SELECT * FROM tasks WHERE status = 'pending' LIMIT 5;", eq: "$tasks = Task::where('status', 'pending')\n           ->take(5)\n           ->get();", note: "take() = LIMIT. Chainable dengan where() dan orderBy()." },
+];
+
+let currentPreset = 0;
+
+function loadPreset(i, btn) {
+  currentPreset = i;
+  document.getElementById('sql-input').value = presets[i].sql;
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  // auto reset output
+  document.getElementById('eloquent-output').innerHTML = `<span style="color:var(--text3); font-style:italic;">// Klik "Konversi ke Eloquent" untuk lihat hasilnya...</span>`;
+  document.getElementById('conversion-explanation').style.display = 'none';
+}
+
+function convertSQL() {
+  const input = document.getElementById('sql-input').value.trim().toUpperCase();
+  let result = null;
+  let note = '';
+
+  // find matching preset
+  for (let i = 0; i < presets.length; i++) {
+    if (input.replace(/\s+/g,' ') === presets[i].sql.toUpperCase().replace(/\s+/g,' ').trim()) {
+      result = presets[i].eq;
+      note = presets[i].note;
+      break;
+    }
+  }
+
+  // Generic conversion
+  if (!result) {
+    if (input.includes('SELECT') && input.includes('COUNT')) {
+      result = '$count = Task::count();';
+      note = 'Gunakan count() untuk menghitung jumlah baris.';
+    } else if (input.includes('SELECT') && input.includes('WHERE') && input.includes('ORDER')) {
+      result = '$tasks = Task::where(\'kolom\', \'nilai\')\n           ->orderBy(\'created_at\', \'desc\')\n           ->get();';
+      note = 'Kombinasi where() dan orderBy() untuk filter + sort.';
+    } else if (input.includes('SELECT') && input.includes('WHERE')) {
+      result = '$tasks = Task::where(\'kolom\', \'nilai\')->get();\n// Atau satu data:\n$task = Task::where(\'kolom\', \'nilai\')->first();';
+      note = 'Gunakan where()->get() untuk banyak data, atau ->first() untuk satu.';
+    } else if (input.includes('SELECT')) {
+      result = '$tasks = Task::all();\n// Atau dengan kondisi:\n$tasks = Task::where(...)->get();';
+      note = 'all() untuk semua data. Tambah where() untuk filter.';
+    } else if (input.includes('INSERT')) {
+      result = 'Task::create([\n  \'title\' => \'...\',\n  // kolom lainnya\n]);';
+      note = 'Pastikan kolom ada di $fillable di Model.';
+    } else if (input.includes('UPDATE')) {
+      result = '$task = Task::findOrFail($id);\n$task->update([\'kolom\' => \'nilai\']);';
+      note = 'findOrFail auto error 404 kalau tidak ada.';
+    } else if (input.includes('DELETE')) {
+      result = 'Task::destroy($id);';
+      note = 'Atau: Task::find($id)->delete();';
+    } else {
+      result = '// Hmm, query-nya tidak dikenali 🤔\n// Coba tulis: SELECT, INSERT, UPDATE, atau DELETE';
+      note = '';
+    }
+  }
+
+  // Render
+  document.getElementById('eloquent-output').innerHTML = `<span style="color:var(--accent)">${result.replace(/\n/g, '<br>').replace(/ /g, '&nbsp;')}</span>`;
+
+  const expEl = document.getElementById('conversion-explanation');
+  if (note) {
+    expEl.style.display = 'block';
+    expEl.innerHTML = `<div class="explain-card" style="border-color:rgba(124,111,247,0.3); background:rgba(124,111,247,0.08);">
+      <div class="explain-icon">💡</div>
+      <div class="explain-content"><div class="explain-title" style="color:var(--accent)">Penjelasan</div><div class="explain-text">${note}</div></div>
+    </div>`;
+  }
+  addPoints(5);
+  showToast('✅ Konversi berhasil! +5 poin', 'success');
+}
+
+function setCustomSQL(q) {
+  document.getElementById('sql-input').value = q;
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+}
+
+// ======= EXERCISES =======
+const exercises = [
+  {
+    q: 'Kamu mau ambil semua task yang ada di database. Query Eloquent yang tepat adalah...',
+    context: '// Model: Task | Tabel: tasks',
+    options: ['Task::get();', 'Task::all();', 'Task::select();', 'Task::fetch();'],
+    correct: 1,
+    explain: 'Benar! Task::all() mengambil semua baris dari tabel tasks. Gampang banget kan? 😄'
+  },
+  {
+    q: 'Kamu mau cari task dengan ID = 5, dan jika tidak ada, tampilkan error 404 otomatis.',
+    context: '// GET /api/tasks/5',
+    options: ['Task::find(5);', 'Task::get(5);', 'Task::findOrFail(5);', 'Task::search(5);'],
+    correct: 2,
+    explain: 'Tepat! findOrFail() akan otomatis throw exception 404 kalau data tidak ditemukan. Nggak perlu if-else manual!'
+  },
+  {
+    q: 'Query SQL ini: SELECT * FROM tasks WHERE status = "done" — versi Eloquent-nya adalah...',
+    context: 'SELECT * FROM tasks WHERE status = "done"',
+    options: [
+      "Task::all('status', 'done');",
+      "Task::where('status', 'done')->get();",
+      "Task::find('status', 'done');",
+      "Task::filter('done');"
+    ],
+    correct: 1,
+    explain: 'Bingo! where()->get() adalah pattern standar Eloquent untuk filter data. Mirip SQL WHERE tapi lebih enak ditulis!'
+  },
+  {
+    q: 'Untuk menambah task baru ke database, Eloquent menggunakan method...',
+    context: "// Data: ['title' => 'Belajar API', 'status' => 'pending']",
+    options: ['Task::insert([...]);', 'Task::add([...]);', 'Task::create([...]);', 'Task::save([...]);'],
+    correct: 2,
+    explain: 'Betul! create() adalah cara Eloquent untuk INSERT. Tapi ingat — kolomnya harus ada di $fillable ya!'
+  },
+  {
+    q: 'Query SQL: DELETE FROM tasks WHERE id = 3 — cara paling singkat dengan Eloquent adalah...',
+    context: '// Hapus task dengan ID 3',
+    options: ['Task::remove(3);', 'Task::destroy(3);', 'Task::delete(3);', 'Task::drop(3);'],
+    correct: 1,
+    explain: 'Benar! destroy() adalah shortcut super cepat untuk hapus data by ID. Bisa juga destroy([1,2,3]) untuk hapus banyak sekaligus!'
+  },
+  {
+    q: 'Kamu mau update status task ID 7 menjadi "done". Urutan kode Eloquent yang benar adalah...',
+    context: '// Update: status → "done" untuk id = 7',
+    options: [
+      'Task::update(7, ["status" => "done"]);',
+      '$task = Task::findOrFail(7); $task->update(["status" => "done"]);',
+      'Task::where(7)->set("status", "done");',
+      'Task::save(7, ["status" => "done"]);'
+    ],
+    correct: 1,
+    explain: 'Tepat! Harus ambil data dulu dengan findOrFail(), baru di-update. Ini pola CRUD yang paling bener dan aman!'
+  },
+  {
+    q: 'Mana property di Laravel Model yang berfungsi untuk keamanan dari "mass assignment"?',
+    context: '// app/Models/Task.php',
+    options: ['$guarded', '$fillable', '$allowed', '$safe'],
+    correct: 1,
+    explain: 'Betul! $fillable mendaftarkan kolom yang boleh diisi dengan create() atau update(). Ini fitur keamanan penting!'
+  },
+  {
+    q: 'Kamu mau ambil 3 task terbaru berdasarkan tanggal dibuat. Query Eloquent yang tepat adalah...',
+    context: '// 3 task terbaru',
+    options: [
+      'Task::all()->limit(3);',
+      'Task::orderBy("created_at", "desc")->take(3)->get();',
+      'Task::top(3)->get();',
+      'Task::latest(3)->get();'
+    ],
+    correct: 1,
+    explain: 'Benar! orderBy() untuk sorting, take() untuk limit jumlah, get() untuk eksekusi query. Method-method ini bisa dichain dengan rapi!'
+  },
+];
+
+function renderExercises() {
+  const c = document.getElementById('exercises-container');
+  c.innerHTML = exercises.map((ex, i) => `
+    <div class="exercise-card" id="ex-${i}">
+      <div class="exercise-header">
+        <div class="exercise-num">${i + 1}</div>
+        <div class="exercise-question">
+          <div class="exercise-q">${ex.q}</div>
+          <div class="exercise-context">${ex.context}</div>
+        </div>
+      </div>
+      <div class="exercise-options">
+        ${ex.options.map((opt, j) => `
+          <button class="option-btn" id="ex-${i}-opt-${j}" onclick="selectOption(${i}, ${j})">
+            <div class="option-key">${String.fromCharCode(65+j)}</div>
+            ${opt}
+          </button>
+        `).join('')}
+      </div>
+      <button class="check-btn" id="ex-${i}-check" onclick="checkAnswer(${i})" disabled>✓ Cek Jawaban</button>
+      <div class="exercise-feedback" id="ex-${i}-fb"></div>
+    </div>
+  `).join('');
+}
+
+let selectedOptions = {};
+let answeredExercises = new Set();
+
+function selectOption(ex, opt) {
+  if (answeredExercises.has(ex)) return;
+  selectedOptions[ex] = opt;
+  document.querySelectorAll(`#ex-${ex} .option-btn`).forEach((b, j) => {
+    b.classList.toggle('selected', j === opt);
+  });
+  document.getElementById(`ex-${ex}-check`).disabled = false;
+}
+
+function checkAnswer(ex) {
+  if (answeredExercises.has(ex)) return;
+  answeredExercises.add(ex);
+  const sel = selectedOptions[ex];
+  const correct = exercises[ex].correct;
+  const isCorrect = sel === correct;
+
+  document.querySelectorAll(`#ex-${ex} .option-btn`).forEach((b, j) => {
+    b.disabled = true;
+    if (j === correct) b.classList.add('correct');
+    else if (j === sel && !isCorrect) b.classList.add('wrong');
+  });
+
+  const fb = document.getElementById(`ex-${ex}-fb`);
+  fb.className = `exercise-feedback show ${isCorrect ? 'correct' : 'wrong'}`;
+  fb.innerHTML = `${isCorrect ? '🎉' : '❌'} <strong>${isCorrect ? 'Benar!' : 'Kurang tepat.'}</strong> ${exercises[ex].explain}`;
+
+  document.getElementById(`ex-${ex}-check`).disabled = true;
+  document.getElementById('ex-' + ex).classList.add(isCorrect ? 'correct' : 'wrong');
+
+  state.exercisesAnswered++;
+  if (isCorrect) {
+    state.exercisesCorrect++;
+    addPoints(20);
+    showToast('+20 poin! Jawaban benar 🎯', 'success');
+  } else {
+    addPoints(5);
+    showToast('+5 poin untuk usahanya 💪', '');
+  }
+
+  checkBadges();
+
+  if (answeredExercises.size === exercises.length) {
+    markDone('latihan');
+    const res = document.getElementById('latihan-result');
+    res.style.display = 'flex';
+    document.getElementById('latihan-result-text').innerHTML =
+      `Kamu menjawab <strong>${state.exercisesCorrect}</strong> dari <strong>${exercises.length}</strong> soal dengan benar! ${state.exercisesCorrect >= 6 ? '🌟 Keren banget!' : state.exercisesCorrect >= 4 ? '👍 Bagus!' : '📚 Yuk belajar lagi!'}`;
+  }
+}
+
+// ======= QUIZ =======
+const quizData = [
+  {
+    q: 'Apa kepanjangan dari ORM dalam konteks Laravel?',
+    opts: ['Object-Relational Mapping', 'Object-Relational Method', 'Output-Result Model', 'Open-Resource Module'],
+    correct: 0,
+    explain: 'ORM = Object-Relational Mapping. Ini adalah teknik memetakan objek PHP ke tabel database secara otomatis.'
+  },
+  {
+    q: 'Manakah yang merupakan Eloquent query yang valid untuk mengambil semua task dengan status "pending"?',
+    opts: [
+      'Task::where("status", "pending")->all();',
+      'Task::find("status", "pending");',
+      'Task::where("status", "pending")->get();',
+      'Task::select("pending")->get();'
+    ],
+    correct: 2,
+    explain: 'where()->get() adalah cara yang benar. all() tidak bisa dichain setelah where(), harus pakai get().'
+  },
+  {
+    q: 'Method Eloquent yang otomatis mengembalikan error 404 jika data tidak ditemukan adalah...',
+    opts: ['Task::find($id)', 'Task::findOrFail($id)', 'Task::get($id)', 'Task::findOrError($id)'],
+    correct: 1,
+    explain: 'findOrFail() akan throw ModelNotFoundException yang otomatis dikonversi Laravel jadi response 404.'
+  },
+  {
+    q: 'Property $fillable di Laravel Model digunakan untuk...',
+    opts: [
+      'Menentukan tabel yang dipakai Model',
+      'Mendefinisikan kolom yang boleh diisi secara massal',
+      'Mengatur koneksi database',
+      'Menentukan primary key tabel'
+    ],
+    correct: 1,
+    explain: '$fillable adalah daftar whitelist kolom yang aman untuk mass assignment dengan create() atau update().'
+  },
+  {
+    q: 'Perintah Artisan untuk membuat Model sekaligus Controller adalah...',
+    opts: [
+      'php artisan make:model Task',
+      'php artisan make:model Task --controller',
+      'php artisan make:model Task -c',
+      'php artisan create:model Task -c'
+    ],
+    correct: 2,
+    explain: 'Flag -c (atau --controller) akan sekaligus membuat file Controller. Praktis banget!'
+  },
+];
+
+let quizState = { current: 0, score: 0, timerInterval: null, timeLeft: 30, answered: false };
+
+function startQuiz() {
+  quizState = { current: 0, score: 0, timerInterval: null, timeLeft: 30, answered: false };
+  document.getElementById('quiz-start').style.display = 'none';
+  document.getElementById('quiz-result').style.display = 'none';
+  document.getElementById('quiz-playing').style.display = 'block';
+  document.getElementById('quiz-total').textContent = quizData.length;
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const q = quizData[quizState.current];
+  quizState.answered = false;
+  document.getElementById('quiz-q-num').textContent = `Pertanyaan ${quizState.current + 1}`;
+  document.getElementById('quiz-current').textContent = quizState.current + 1;
+  document.getElementById('quiz-question').textContent = q.q;
+  document.getElementById('quiz-prog-fill').style.width = ((quizState.current / quizData.length) * 100) + '%';
+
+  const letters = ['A','B','C','D'];
+  document.getElementById('quiz-options').innerHTML = q.opts.map((o, i) => `
+    <div class="quiz-option" id="qopt-${i}" onclick="selectQuizOpt(${i})">
+      <div class="quiz-opt-letter">${letters[i]}</div>
+      ${o}
+    </div>
+  `).join('');
+
+  const fb = document.getElementById('quiz-feedback');
+  fb.style.display = 'none';
+  document.getElementById('quiz-next-btn').classList.remove('show');
+
+  clearInterval(quizState.timerInterval);
+  quizState.timeLeft = 30;
+  updateTimer();
+  quizState.timerInterval = setInterval(() => {
+    quizState.timeLeft--;
+    updateTimer();
+    if (quizState.timeLeft <= 0) {
+      clearInterval(quizState.timerInterval);
+      if (!quizState.answered) autoFail();
+    }
+  }, 1000);
+}
+
+function updateTimer() {
+  const t = document.getElementById('quiz-timer');
+  const v = document.getElementById('timer-val');
+  v.textContent = quizState.timeLeft;
+  t.className = 'quiz-timer' + (quizState.timeLeft <= 5 ? ' danger' : quizState.timeLeft <= 10 ? ' warning' : '');
+}
+
+function autoFail() {
+  quizState.answered = true;
+  document.querySelectorAll('.quiz-option').forEach(o => o.style.pointerEvents = 'none');
+  const correct = quizData[quizState.current].correct;
+  document.getElementById('qopt-' + correct).classList.add('correct');
+  const fb = document.getElementById('quiz-feedback');
+  fb.style.display = 'block';
+  fb.style.background = 'rgba(251,146,60,0.1)';
+  fb.style.border = '1px solid rgba(251,146,60,0.3)';
+  fb.style.color = 'var(--yellow)';
+  fb.textContent = '⏰ Waktu habis! ' + quizData[quizState.current].explain;
+  document.getElementById('quiz-next-btn').classList.add('show');
+  document.getElementById('quiz-next-btn').textContent = quizState.current < quizData.length - 1 ? 'Soal Berikutnya →' : 'Lihat Hasil 🎊';
+}
+
+function selectQuizOpt(i) {
+  if (quizState.answered) return;
+  quizState.answered = true;
+  clearInterval(quizState.timerInterval);
+
+  const q = quizData[quizState.current];
+  const isCorrect = i === q.correct;
+
+  document.querySelectorAll('.quiz-option').forEach(o => o.style.pointerEvents = 'none');
+  document.getElementById('qopt-' + i).classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) document.getElementById('qopt-' + q.correct).classList.add('correct');
+
+  if (isCorrect) {
+    quizState.score++;
+    addPoints(30);
+  }
+
+  const fb = document.getElementById('quiz-feedback');
+  fb.style.display = 'block';
+  fb.style.background = isCorrect ? 'rgba(74,222,128,0.1)' : 'rgba(248,113,113,0.1)';
+  fb.style.border = `1px solid ${isCorrect ? 'rgba(74,222,128,0.3)' : 'rgba(248,113,113,0.3)'}`;
+  fb.style.color = isCorrect ? 'var(--green)' : 'var(--red)';
+  fb.textContent = (isCorrect ? '🎯 Betul! ' : '❌ Salah. ') + q.explain;
+
+  const nb = document.getElementById('quiz-next-btn');
+  nb.classList.add('show');
+  nb.textContent = quizState.current < quizData.length - 1 ? 'Soal Berikutnya →' : '🎊 Lihat Hasil';
+}
+
+function nextQuestion() {
+  quizState.current++;
+  if (quizState.current >= quizData.length) {
+    showQuizResult();
+  } else {
+    renderQuizQuestion();
+  }
+}
+
+function showQuizResult() {
+  clearInterval(quizState.timerInterval);
+  document.getElementById('quiz-playing').style.display = 'none';
+  document.getElementById('quiz-result').style.display = 'block';
+
+  state.quizScore = quizState.score;
+  markDone('quiz');
+  checkBadges();
+
+  document.getElementById('result-score').textContent = quizState.score;
+  document.getElementById('result-total').textContent = `/ ${quizData.length} benar`;
+
+  const msgs = [
+    { min: 0, title: 'Jangan menyerah! 💪', msg: 'Nilai kamu masih bisa naik. Coba baca materi lagi ya!' },
+    { min: 2, title: 'Lumayan! 👍', msg: 'Kamu sudah paham beberapa konsep. Latihan terus biar makin jago!' },
+    { min: 4, title: 'Keren banget! 🌟', msg: 'Hampir sempurna! Kamu udah paham Eloquent dengan baik.' },
+    { min: 5, title: 'Eloquent Master! 🏆', msg: 'SEMPURNA! Kamu beneran jago Eloquent. Laravel app kamu bakal kece banget!' },
+  ];
+
+  const msg = [...msgs].reverse().find(m => quizState.score >= m.min);
+  document.getElementById('result-title').textContent = msg.title;
+  document.getElementById('result-msg').textContent = msg.msg;
+
+  const earned = state.badges.map(id => BADGES_DEF.find(b => b.id === id)).filter(Boolean);
+  document.getElementById('result-badges').innerHTML = earned.map(b =>
+    `<div class="result-badge"><div class="result-badge-icon">${b.icon}</div><div class="result-badge-label">${b.name}</div></div>`
+  ).join('') || '<div style="color:var(--text3);">Selesaikan lebih banyak untuk dapat badge!</div>';
+
+  document.getElementById('quiz-prog-fill').style.width = '100%';
+}
+
+function restartQuiz() {
+  document.getElementById('quiz-result').style.display = 'none';
+  document.getElementById('quiz-start').style.display = 'block';
+}
+
+// ======= GAMIFIKASI =======
+function updateGamifikasi() {
+  document.getElementById('total-points-big').textContent = state.points;
+
+  const ranks = [
+    { min: 0, tag: '🥚 SQL Newbie', class: 'tag-sql' },
+    { min: 50, tag: '📖 Eloquent Learner', class: 'tag-eloquent' },
+    { min: 150, tag: '⚡ Eloquent Adept', class: 'tag-tip' },
+    { min: 300, tag: '🏆 Eloquent Master', class: 'tag-eloquent' },
+  ];
+  const rank = [...ranks].reverse().find(r => state.points >= r.min);
+  const rt = document.getElementById('current-rank-tag');
+  rt.textContent = rank.tag;
+  rt.className = 'tag ' + rank.class;
+
+  // Module progress
+  const modules = [
+    { key: 'materi', label: '📖 Materi Interaktif' },
+    { key: 'playground', label: '🧪 Playground' },
+    { key: 'latihan', label: '💪 Latihan Soal' },
+    { key: 'quiz', label: '🧠 Quiz Interaktif' },
+  ];
+
+  document.getElementById('module-progress-list').innerHTML = modules.map(m => `
+    <div style="display:flex; align-items:center; gap:12px; padding: 10px 0; border-bottom: 1px solid var(--border);">
+      <span style="flex:1; font-size:14px;">${m.label}</span>
+      <span style="font-size:12px; font-family:'Syne',sans-serif; font-weight:700; color:${state.done[m.key] ? 'var(--green)' : 'var(--text3)'}">
+        ${state.done[m.key] ? '✅ Selesai' : '⏳ Belum'}
+      </span>
+    </div>
+  `).join('');
+
+  // Badges
+  document.getElementById('badges-grid').innerHTML = BADGES_DEF.map(b => {
+    const unlocked = state.badges.includes(b.id);
+    return `
+      <div class="badge-card ${unlocked ? 'unlocked' : 'locked'}">
+        ${unlocked ? '<div class="badge-unlocked-tag">✓ UNLOCKED</div>' : ''}
+        <div class="badge-icon-wrap">${b.icon}</div>
+        <div class="badge-name">${b.name}</div>
+        <div class="badge-desc">${b.desc}</div>
+      </div>
+    `;
+  }).join('');
+
+  // Leaderboard dummy
+  const dummyPlayers = [
+    { name: 'Andi Prasetyo', pts: 420, emoji: '😎', badge: '🏆 Eloquent Master' },
+    { name: 'Siti Nurhaliza', pts: 380, emoji: '👩', badge: '⚡ Adept' },
+    { name: 'Budi Santoso', pts: 310, emoji: '👨', badge: '⚡ Adept' },
+    { name: 'Kamu 🙌', pts: state.points, emoji: '🎯', badge: rank.tag, me: true },
+    { name: 'Dian Rahayu', pts: 200, emoji: '👩', badge: '📖 Learner' },
+    { name: 'Rizky Firmansyah', pts: 120, emoji: '👦', badge: '📖 Learner' },
+  ];
+
+  const sorted = dummyPlayers.sort((a, b) => b.pts - a.pts);
+  document.getElementById('leaderboard').innerHTML = sorted.map((p, i) => `
+    <div class="leaderboard-row ${p.me ? 'me' : ''}">
+      <div class="rank-num ${i < 3 ? 'top' : ''}">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</div>
+      <div class="rank-avatar">${p.emoji}</div>
+      <div>
+        <div class="rank-name">${p.name}</div>
+        <div class="rank-badge">${p.badge}</div>
+      </div>
+      <div class="rank-points">⭐ ${p.pts}</div>
+    </div>
+  `).join('');
+}
+
+// ======= INIT =======
+renderExercises();
+checkBadges();
+// Mark beranda as visited
+state.done.beranda = true;
+document.getElementById('nav-beranda').classList.add('done');
+addPoints(10);
+showToast('👋 Selamat datang! +10 poin untuk semangat belajar!', 'success');
+</script>
+</body>
+</html>
